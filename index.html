@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>A Journey to Forever ❤️</title>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;600&family=Aref+Ruqaa:wght@700&family=Tajawal:wght@500;700;800&display=swap');
+
+        :root {
+            --accent: #ff4d79; --gold: #f4c430;
+            --bg-game1: linear-gradient(135deg, #ffe2e2 0%, #ffc3e1 100%);
+            --bg-game2-dark: #08080c; 
+            --bg-game2-light: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            --bg-final: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            /* Dark Mode WhatsApp Colors */
+            --wa-bg: #0b141a; --wa-header: #202c33; --wa-outgoing: #005c4b; --wa-incoming: #202c33; --wa-text: #e9edef; --wa-input-bg: #2a3942;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { margin: 0; height: 100dvh; background: #fff; color: #333; font-family: 'Poppins', sans-serif; overflow: hidden; touch-action: none; user-select: none; }
+
+        .screen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: 0.8s; z-index: 10; overflow: hidden; }
+        .screen.active { opacity: 1; visibility: visible; z-index: 20; }
+
+        /* Transitions */
+        #transition-screen { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); z-index: 150; }
+        .trans-text { font-family: 'Dancing Script', cursive; font-size: 4.5rem; text-align: center; color: var(--accent); text-shadow: 0 5px 15px rgba(255,77,121,0.3); transform: scale(0.8); opacity: 0; transition: 1s; }
+        .trans-text.show { transform: scale(1); opacity: 1; }
+
+        /* Intro */
+        #intro-screen { background: linear-gradient(45deg, #ff9a9e, #fecfef, #a1c4fd, #fbc2eb, #ffecd2); background-size: 400% 400%; animation: fantasyBg 10s ease infinite; }
+        @keyframes fantasyBg { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .magic-portal { font-size: 6rem; cursor: pointer; animation: heartbeat 1.5s infinite; filter: drop-shadow(0 10px 25px rgba(255,255,255,0.8)); }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+
+        /* UI Cards */
+        #game-1-screen { background: var(--bg-game1); }
+        #game-2-screen { background: var(--bg-game2-dark); transition: background 1s ease; }
+        #game-2-screen.lit-up { background: var(--bg-game2-light); }
+        
+        .ui-card { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(20px); border: 2px solid rgba(255,255,255,0.8); padding: 15px 30px; border-radius: 50px; position: absolute; top: 40px; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center; color: #333; }
+        #game-2-screen .ui-card { background: rgba(255, 255, 255, 0.1); border-color: rgba(255,255,255,0.2); color: #fff; transition: 1s; }
+        #game-2-screen.lit-up .ui-card { background: rgba(255, 255, 255, 0.6); color: #333; border-color: rgba(255,255,255,0.8); }
+        
+        .progress-bar { width: 220px; height: 12px; background: rgba(255,255,255,0.5); border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: 0.4s ease-out; box-shadow: 0 0 10px var(--accent); }
+
+        /* Glass Basket */
+        #catcher { 
+            position: absolute; bottom: 8%; width: 140px; height: 90px; 
+            background: linear-gradient(to bottom, rgba(255,255,255,0.2), rgba(255,255,255,0.6)); 
+            backdrop-filter: blur(15px); border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 15px 15px 40px 40px;
+            transform: translateX(-50%); z-index: 50; box-shadow: 0 15px 35px rgba(255,77,121,0.3), inset 0 -15px 20px rgba(255,255,255,0.5);
+            display: flex; justify-content: center; align-items: flex-end; padding-bottom: 10px; overflow: hidden;
+        }
+        .mini-rose { position: absolute; font-size: 1.8rem; z-index: 2; animation: dropIn 0.3s forwards; }
+        @keyframes dropIn { from { transform: translateY(-30px) scale(1.5); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+        /* Missed Text */
+        .sad-text { position: absolute; color: #ff0844; font-family: 'Tajawal', sans-serif; font-weight: 800; font-size: 1.5rem; animation: fadeUpOut 1.5s forwards; pointer-events: none; z-index: 60; text-shadow: 0 0 10px #fff; }
+        @keyframes fadeUpOut { 0% { opacity: 0; transform: translateY(0) scale(0.5); } 20% { opacity: 1; transform: translateY(-20px) scale(1.2); } 100% { opacity: 0; transform: translateY(-70px) scale(1); } }
+
+        /* Stars */
+        .star-element { position: absolute; cursor: pointer; filter: drop-shadow(0 0 20px #fff); animation: starPulse 1.2s infinite alternate; font-size: 4.5rem; }
+        @keyframes starPulse { from { transform: scale(0.9); opacity: 0.9; } to { transform: scale(1.15); opacity: 1; filter: drop-shadow(0 0 30px var(--gold)); } }
+
+        /* WhatsApp - Dark Mode */
+        .wa-container { width: 100%; max-width: 500px; height: 100%; background: var(--wa-bg); display: flex; flex-direction: column; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+        .wa-header { background: var(--wa-header); padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; height: 65px; z-index: 10; color: var(--wa-text); }
+        .wa-profile { display: flex; align-items: center; gap: 12px; }
+        .wa-avatar { width: 42px; height: 42px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .wa-name { font-weight: 600; font-size: 1.1rem; }
+        .wa-status { color: #81c784; font-size: 0.85rem; display: none; }
+        
+        .wa-chat-area { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background-color: var(--wa-bg); position: relative; }
+        .wa-chat-bg-pattern { position: absolute; inset: 0; opacity: 0.05; background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); z-index: 0; pointer-events: none; }
+        
+        .wa-bubble { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 1.1rem; font-family: 'Tajawal'; animation: bubbleIn 0.4s forwards; position: relative; color: var(--wa-text); box-shadow: 0 1px 2px rgba(0,0,0,0.3); z-index: 1; }
+        @keyframes bubbleIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .wa-bubble.blurred { filter: blur(4px); opacity: 0.5; transform: scale(0.95); margin-bottom: 20px; }
+        .wa-bubble.outgoing { background: var(--wa-outgoing); align-self: flex-end; border-top-right-radius: 0; }
+        .wa-bubble.incoming { background: var(--wa-incoming); align-self: flex-start; border-top-left-radius: 0; }
+        .wa-time { font-size: 0.65rem; color: rgba(255,255,255,0.6); margin-left: 10px; float: right; margin-top: 5px; }
+
+        .wa-input-container { background: var(--wa-header); padding: 12px; display: flex; gap: 10px; align-items: center; }
+        #wa-input { flex: 1; background: var(--wa-input-bg); border-radius: 25px; padding: 12px 18px; color: #8696a0; }
+
+        /* Choice Screen overlay */
+        #choice-overlay { position: absolute; inset: 0; background: rgba(11, 20, 26, 0.85); backdrop-filter: blur(8px); z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: 0.5s; padding: 20px; }
+        #choice-overlay.active { opacity: 1; visibility: visible; }
+        .choice-btn { background: var(--wa-header); border: 2px solid var(--accent); color: var(--wa-text); padding: 20px; border-radius: 20px; font-size: 1.2rem; cursor: pointer; transition: 0.3s; text-align: center; font-weight: 700; width: 100%; max-width: 350px; margin: 10px 0; box-shadow: 0 10px 20px rgba(255,77,121,0.15); }
+        .choice-btn:active { transform: scale(0.95); background: var(--accent); color: #fff; }
+
+        /* Final Screen */
+        .final-content { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; z-index: 10; position: relative; }
+        .final-poem { font-family: 'Aref Ruqaa', serif; font-size: 2.5rem; line-height: 1.8; margin-bottom: 40px; color: #5c001e; text-shadow: 0 2px 5px rgba(255,255,255,0.8); }
+        .rose-frame { position: relative; width: 320px; height: 320px; margin-bottom: 40px; display: flex; align-items: center; justify-content: center; }
+        .final-img { width: 260px; height: 260px; border-radius: 50%; object-fit: cover; border: 8px solid #fff; z-index: 10; box-shadow: 0 15px 40px rgba(0,0,0,0.15), 0 0 0 12px rgba(255,255,255,0.4); }
+        #roses-ring { position: absolute; width: 100%; height: 100%; animation: spin 20s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .frame-rose { position: absolute; font-size: 2.5rem; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.15)); }
+        .designed-text { background: rgba(255,255,255,0.5); padding: 10px 30px; border-radius: 30px; margin-bottom: 15px; border: 1px solid rgba(255,255,255,0.8); font-size: 1rem; color: #555; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .full-sentence { font-family: 'Dancing Script', cursive; font-size: 3rem; color: #d90429; line-height: 1.2; text-shadow: 0 5px 15px rgba(217,4,41,0.2); margin-top: 10px; padding: 0 20px; }
+        #particles-bg { position: absolute; inset: 0; z-index: 1; }
+    </style>
+</head>
+<body>
+
+    <audio id="final-audio" src="n.mp3 (online-audio-converter.com).mp3" preload="auto"></audio>
+
+    <div id="particles-bg"></div>
+
+    <div id="transition-screen" class="screen">
+        <h1 id="trans-text" class="trans-text"></h1>
+    </div>
+
+    <div id="intro-screen" class="screen active">
+        <div id="portal" class="magic-portal">💝</div>
+        <h1 style="font-family: 'Dancing Script'; font-size: 4rem; color: #d90429; margin-top: 20px; text-shadow: 0 5px 15px rgba(255,255,255,0.8);">For Noury...</h1>
+    </div>
+
+    <div id="game-1-screen" class="screen">
+        <div class="ui-card">
+            <span style="color: #d90429; font-weight: bold; font-size: 1.3rem;">Catch the Roses 🌸</span>
+            <div class="progress-bar"><div id="p1" class="progress-fill"></div></div>
+        </div>
+        <div id="catcher"></div>
+    </div>
+
+    <div id="game-2-screen" class="screen">
+        <div class="ui-card" style="width: 90%; max-width: 400px;">
+            <div id="star-text" style="font-family: 'Dancing Script'; font-size: 1.8rem; text-shadow: 0 2px 5px rgba(0,0,0,0.2);">Noury, light up the screen as you light up my life ✨</div>
+            <div class="progress-bar" style="width: 100%; margin-top: 10px; background: rgba(255,255,255,0.3);"><div id="p2" class="progress-fill" style="background: var(--gold); box-shadow: 0 0 15px var(--gold);"></div></div>
+        </div>
+    </div>
+
+    <div id="wa-screen" class="screen">
+        <div class="wa-container" id="wa-app">
+            <div class="wa-header">
+                <div class="wa-profile">
+                    <div class="wa-avatar">🌸</div>
+                    <div>
+                        <div class="wa-name">Noury</div>
+                        <div class="wa-status" id="wa-status">Online</div>
+                    </div>
+                </div>
+                <div id="call-btn" style="color: #fff; font-size: 1.5rem; cursor: pointer; padding: 10px; opacity: 0.6;">📞</div>
+            </div>
+            <div class="wa-chat-area" id="chat-box">
+                <div class="wa-chat-bg-pattern"></div>
+                <div class="wa-bubble incoming blurred">كنت بقولك بقى... 🌸🌸</div>
+                <div class="wa-bubble outgoing blurred">ايوة كملي سامعك 🌸</div>
+            </div>
+            <div class="wa-input-container">
+                <div id="wa-input">Message</div>
+                <div id="send-btn" style="color:#00a884; font-size:1.6rem; opacity:0; transition:0.3s;">➤</div>
+            </div>
+            
+            <div id="choice-overlay">
+                <h2 style="font-family: 'Dancing Script'; font-size: 3.5rem; margin-bottom: 30px; text-align:center; color: #ff4d79;">She's falling asleep...</h2>
+                <div class="choice-btn" onclick="app.chooseSpam()">Spam her by calling 📞</div>
+                <div class="choice-btn" onclick="app.wrongChoice()">Let her sleep and be sad 😔</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="final-screen" class="screen" style="background: var(--bg-final);">
+        <div class="final-content">
+            <div class="final-poem" dir="rtl">لو مش هعيش حياتي معاك<br>ميفرقليش لو مين غيرك</div>
+            <div class="rose-frame">
+                <div id="roses-ring"></div>
+                <img src="n.jpg" class="final-img" id="final-img">
+            </div>
+            <div class="designed-text">Designed games at a child's level 🤏🏻🌸</div>
+            <div class="full-sentence">I want you to stay with me fooorevverr. ❤️</div>
+        </div>
+    </div>
+
+    <script>
+        const transitionTexts = ["I want you", "to stay with me"];
+        
+        const app = {
+            score1: 0, score2: 0,
+            catcherX: window.innerWidth / 2, targetX: window.innerWidth / 2,
+            game2Done: false, // لمنع التكرار في اللعبة الثانية
+            
+            init() {
+                if(typeof particlesJS !== 'undefined') {
+                    particlesJS("particles-bg", { particles: { number: { value: 30 }, opacity: { value: 0.5 }, size: { value: 3 }, color: { value: "#ffb6c1" }, move: { speed: 1 } } });
+                }
+                
+                document.getElementById('portal').onclick = () => {
+                    gsap.to("#portal", { scale: 5, opacity: 0, duration: 0.6 });
+                    setTimeout(() => {
+                        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                        document.getElementById('game-1-screen').classList.add('active');
+                        this.startRoses();
+                    }, 600);
+                };
+            },
+
+            celebrateAndTransition(index, nextId, callback) {
+                let duration = 1500;
+                let end = Date.now() + duration;
+                (function frame() {
+                    confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ff4d79', '#ffdf00', '#ffffff'] });
+                    confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ff4d79', '#ffdf00', '#ffffff'] });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                }());
+
+                setTimeout(() => {
+                    const screen = document.getElementById('transition-screen');
+                    const text = document.getElementById('trans-text');
+                    text.innerText = transitionTexts[index];
+                    
+                    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                    screen.classList.add('active');
+                    
+                    setTimeout(() => text.classList.add('show'), 100);
+                    setTimeout(() => {
+                        text.classList.remove('show');
+                        setTimeout(() => {
+                            screen.classList.remove('active');
+                            document.getElementById(nextId).classList.add('active');
+                            if(callback) callback();
+                        }, 800);
+                    }, 2500); 
+                }, 2000);
+            },
+
+            animateCatcher() {
+                this.catcherX += (this.targetX - this.catcherX) * 0.15;
+                document.getElementById('catcher').style.left = this.catcherX + 'px';
+                if(document.getElementById('game-1-screen').classList.contains('active')) {
+                    requestAnimationFrame(() => this.animateCatcher());
+                }
+            },
+
+            startRoses() {
+                let catcher = document.getElementById('catcher');
+                this.catcherX = window.innerWidth / 2;
+                this.targetX = this.catcherX;
+                
+                window.onpointermove = (e) => this.targetX = e.clientX;
+                window.ontouchmove = (e) => this.targetX = e.touches[0].clientX;
+                this.animateCatcher();
+
+                let spawn = setInterval(() => {
+                    if(Math.random() < 0.1) { // سرعنا نزول الورد شوية
+                        const r = document.createElement('div');
+                        r.innerHTML = '🌸'; r.style.position = 'absolute'; r.style.fontSize = '2.5rem';
+                        r.style.left = Math.random() * (window.innerWidth - 40) + 'px';
+                        r.style.top = '-50px'; r.style.transition = 'top 3.5s linear';
+                        document.getElementById('game-1-screen').appendChild(r);
+                        
+                        setTimeout(() => r.style.top = '110vh', 20);
+
+                        let check = setInterval(() => {
+                            let rRect = r.getBoundingClientRect();
+                            let cRect = catcher.getBoundingClientRect();
+                            
+                            if (rRect.bottom > cRect.top+20 && rRect.left < cRect.right && rRect.right > cRect.left && rRect.top < cRect.bottom) {
+                                this.score1++; 
+                                // الهدف بقى 25 وردة عشان اللعبة تطول شوية
+                                document.getElementById('p1').style.width = (this.score1/25*100)+'%';
+                                r.remove(); clearInterval(check);
+                                this.addMiniRoseToBasket();
+
+                                if(this.score1 >= 25) { 
+                                    clearInterval(spawn); 
+                                    this.celebrateAndTransition(0, 'game-2-screen', () => this.startStars()); 
+                                }
+                            }
+                            else if(rRect.top > window.innerHeight - 30) { 
+                                this.showMissedText(rRect.left);
+                                r.remove(); clearInterval(check); 
+                            }
+                        }, 50);
+                    }
+                }, 100);
+            },
+
+            addMiniRoseToBasket() {
+                const catcher = document.getElementById('catcher');
+                const mini = document.createElement('div');
+                mini.className = 'mini-rose'; mini.innerText = '🌸';
+                mini.style.left = (20 + Math.random() * 80) + 'px'; 
+                mini.style.bottom = (5 + Math.random() * 20) + 'px';
+                catcher.appendChild(mini);
+            },
+
+            showMissedText(xPos) {
+                const t = document.createElement('div');
+                t.className = 'sad-text'; t.innerText = 'ليه كدسا 😔';
+                t.style.left = Math.min(xPos, window.innerWidth - 100) + 'px'; 
+                t.style.bottom = '100px';
+                document.getElementById('game-1-screen').appendChild(t);
+                setTimeout(() => t.remove(), 1500);
+            },
+
+            startStars() {
+                let spawn = setInterval(() => {
+                    const s = document.createElement('div');
+                    s.className = 'star-element'; s.innerHTML = '✨';
+                    s.style.left = (15 + Math.random()*70) + '%';
+                    s.style.top = (25 + Math.random()*50) + '%';
+                    document.getElementById('game-2-screen').appendChild(s);
+                    
+                    gsap.fromTo(s, {scale: 0, opacity: 0}, {scale: 1, opacity: 1, duration: 0.3});
+
+                    s.onpointerdown = (e) => {
+                        this.score2++; document.getElementById('p2').style.width = (this.score2/10*100)+'%';
+                        
+                        confetti({ particleCount: 10, spread: 30, origin: { x: e.clientX/window.innerWidth, y: e.clientY/window.innerHeight }, colors: ['#f4c430', '#ffffff'] });
+
+                        gsap.to(s, {scale: 2, opacity: 0, duration: 0.3, onComplete: () => s.remove()});
+                        
+                        // هنا حلينا مشكلة التكرار باستخدام game2Done
+                        if(this.score2 >= 10 && !this.game2Done) { 
+                            this.game2Done = true;
+                            clearInterval(spawn); 
+                            document.getElementById('game-2-screen').classList.add('lit-up');
+                            document.getElementById('star-text').style.color = "#333";
+                            setTimeout(() => {
+                                this.celebrateAndTransition(1, 'wa-screen', () => this.startWA()); 
+                            }, 1000);
+                        }
+                    };
+                    setTimeout(() => { if(s && s.parentNode) gsap.to(s, {scale:0, opacity:0, duration:0.3, onComplete:()=>s.remove()}); }, 1500);
+                }, 800);
+            },
+
+            addMsg(txt, side) {
+                const chat = document.getElementById('chat-box');
+                const b = document.createElement('div');
+                b.className = `wa-bubble ${side}`;
+                let t = new Date();
+                b.innerHTML = `${txt} <span class="wa-time">${t.getHours()}:${t.getMinutes().toString().padStart(2,'0')}</span>`;
+                chat.appendChild(b);
+                chat.scrollTop = chat.scrollHeight;
+            },
+
+            async startWA() {
+                const msgs = ["نمتي ؟؟", "اععععععع", "ليه بتنامي😔", "عايز اكلمك شويه كمان"];
+                for(let i=0; i<msgs.length; i++) {
+                    await new Promise(r => setTimeout(r, 1200));
+                    this.addMsg(msgs[i], 'outgoing');
+                }
+                setTimeout(() => { document.getElementById('choice-overlay').classList.add('active'); }, 1000);
+            },
+
+            wrongChoice() {
+                gsap.fromTo("#choice-overlay .choice-btn:nth-child(3)", {x: -10}, {x: 10, duration: 0.1, repeat: 3, yoyo: true, onComplete: () => gsap.set("#choice-overlay .choice-btn", {x: 0})});
+            },
+
+            chooseSpam() {
+                document.getElementById('choice-overlay').classList.remove('active');
+                setTimeout(() => {
+                    const sys = document.createElement('div');
+                    sys.style.cssText = "align-self:center; background:rgba(255,255,255,0.1); color:#999; padding:10px 20px; border-radius:15px; font-size:0.9rem; text-align:center; margin:10px 0; z-index:2;";
+                    sys.innerHTML = "She's deep asleep! 😴<br>Spam the CALL button 15 times to wake her up";
+                    document.getElementById('chat-box').appendChild(sys);
+                    document.getElementById('chat-box').scrollTop = document.getElementById('chat-box').scrollHeight;
+                    this.setupCall();
+                }, 500);
+            },
+
+            setupCall() {
+                let count = 0; const btn = document.getElementById('call-btn');
+                gsap.to(btn, { opacity: 1, color: '#00a884', scale: 1.2, duration: 0.5, repeat: -1, yoyo: true });
+
+                btn.onclick = () => {
+                    count++;
+                    gsap.fromTo("#wa-app", {x: -5}, {x: 5, duration: 0.08, repeat: 3, yoyo: true});
+                    if(navigator.vibrate) navigator.vibrate(40);
+                    
+                    if(count >= 15) {
+                        btn.onclick = null;
+                        gsap.killTweensOf(btn); gsap.to(btn, { scale: 1, opacity: 0.5 });
+                        document.getElementById('wa-status').style.display = 'block';
+                        setTimeout(() => this.wakeUpSequence(), 800);
+                    }
+                };
+            },
+
+            async wakeUpSequence() {
+                this.addMsg("😡😡😡", "incoming");
+                await new Promise(r => setTimeout(r, 1500));
+                
+                const input = document.getElementById('wa-input');
+                const send = document.getElementById('send-btn');
+                input.innerHTML = ""; input.style.color = "#e9edef";
+                
+                const text = "fooorevverr."; let ti = 0;
+                let typing = setInterval(() => {
+                    input.innerHTML = text.slice(0, ti) + "|"; ti++;
+                    if(ti > text.length) {
+                        clearInterval(typing);
+                        input.innerHTML = text;
+                        send.style.opacity = "1";
+                        
+                        setTimeout(() => {
+                            input.innerHTML = "";
+                            this.addMsg("fooorevverr. ❤️", "outgoing"); 
+                            
+                            setTimeout(() => {
+                                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                                document.getElementById('final-screen').classList.add('active');
+                                this.createFinalRoses();
+                                
+                                // تشغيل الأغنية
+                                const audio = document.getElementById('final-audio');
+                                if(audio) audio.play().catch(e => console.log("Audio autoplay prevented by browser:", e));
+                                
+                                setTimeout(() => {
+                                    confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+                                }, 500);
+
+                                gsap.fromTo("#final-img", {scale: 0.5, opacity: 0}, {scale: 1, opacity: 1, duration: 1.5, ease: "back.out(1.5)"});
+                                gsap.fromTo(".full-sentence", {y: 30, opacity: 0}, {y: 0, opacity: 1, duration: 1.5, delay: 0.5});
+                            }, 300); 
+                        }, 800);
+                    }
+                }, 150);
+            },
+
+            createFinalRoses() {
+                const ring = document.getElementById('roses-ring');
+                ring.innerHTML = ''; 
+                for(let i=0; i<12; i++) {
+                    const r = document.createElement('div'); r.className = 'frame-rose'; r.innerHTML = '🌸';
+                    let angle = i * 30;
+                    r.style.left = '43%'; r.style.top = '43%'; 
+                    r.style.transform = `rotate(${angle}deg) translateY(-160px)`;
+                    ring.appendChild(r);
+                }
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
